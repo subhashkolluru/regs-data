@@ -1,0 +1,20 @@
+{
+ "note": "Rules changed by SOR/2025-226 on November 19, 2026. Used once, when the first library in this shape is built; later builds compare the texts themselves.",
+ "document": "SOR/96-433",
+ "date": "2026-11-19",
+ "by": "SOR/2025-226",
+ "rules": [
+  "602.31",
+  "604.37",
+  "701.16",
+  "702.84",
+  "702.85",
+  "703.107",
+  "703.108",
+  "704.123",
+  "705.26",
+  "705.34",
+  "705.137",
+  "705.175"
+ ]
+}

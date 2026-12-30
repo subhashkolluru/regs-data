@@ -1,0 +1,41 @@
+# The weekly job.
+# Every Tuesday it reads Justice Canada's files. If something looks wrong it stops, GitHub
+# mails the owner, and pilots keep the rules they have.
+name: New rules
+on:
+  schedule:
+    - cron: '17 9 * * 2'
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: 'I looked at the reasons it was held back, and they are right'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: new-rules
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.serve.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -I scripts/updates/publish.py --site site --libraries libraries ${{ inputs.accept && '--accept' || '' }}
+      # A line in the log each week also keeps GitHub from switching the schedule off.
+      - run: |
+          date -u +%F > site/checked.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add site
+          git commit -m "Rules checked $(date -u +%F)" || exit 0
+          git push
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: serve
+        uses: actions/deploy-pages@v4
