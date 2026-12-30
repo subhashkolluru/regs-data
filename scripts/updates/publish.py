@@ -55,6 +55,13 @@ def content(file):
     return {t: db.execute(f"SELECT {','.join(c for c in patch.columns(db, t) if c != 'retrieved_at')} FROM {t} ORDER BY 1,2").fetchall() for t in tables}
 
 
+def official(file):
+    """The part an update speaks for: acts, regulations and what the search needs for them."""
+    db = sqlite3.connect(file)
+    only = {"sections": f" WHERE id IN ({patch.JUSTICE})", "phrases": f" WHERE id IN ({patch.JUSTICE})", "definitions": f" WHERE section_id IN ({patch.JUSTICE})", "documents": " WHERE source_name='Justice Canada'", "figures": " WHERE 0"}
+    return {t: sorted(db.execute(f"SELECT {','.join(patch.columns(db, t))} FROM {t}{only.get(t, '')}").fetchall()) for t in content(file) if t != "words_elsewhere"}
+
+
 def run(*parts):
     done = subprocess.run([sys.executable, "-I", *map(str, parts)], capture_output=True, text=True)
     print(done.stdout.strip())
@@ -107,7 +114,7 @@ def main():
             if new == now and old.exists() and json.loads(old.read_text())["to"] == version:
                 continue
             file, notice, reasons = patch.make(base, new, place / "out", now)
-            if patch.apply(base, file, place / "trial.db") != notice["check"] or content(place / "trial.db") != content(new):
+            if patch.apply(base, file, place / "trial.db") != notice["check"] or official(place / "trial.db") != official(new):
                 raise SystemExit(f"Held back: the update from {base_version} does not give the new library.")
             if reasons and not args.accept:
                 raise SystemExit("Held back, a person should look: " + "; ".join(reasons))

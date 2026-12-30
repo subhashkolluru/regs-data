@@ -209,8 +209,24 @@ def definitions_of(section):
         opening = squash(inline(first))
         terms = [t for i, t in enumerate(terms) if t and opening.find(t) <= sum(len(x) + 6 for x in terms[:i]) + 4]
         body = re.sub(r"\s*\((?:[^()]|\([^()]*\))*\)\s*$", "", "\n".join(s.strip() for s in lines(item)))
+        # A word that is defined no more is no definition.
+        if re.match(r"[^\n]{1,120}?\[Repealed, [^\]]*\]$", body):
+            continue
         for term in dict.fromkeys(terms):
             found.append((term, body))
+    # "In this section, critical surfaces means ...": defined in a sentence, not in a list.
+    inside = {id(t) for item in section.iter("Definition") for t in item.iter("Text")}
+    for block in section.iter():
+        first = block.find("Text") if block.tag in ("Section", "Subsection") else None
+        if first is None or id(first) in inside:
+            continue
+        sentence = squash(inline(first))
+        for mark in first.iter("DefinedTermEn"):
+            term = text(mark)
+            if term and re.search(re.escape(term) + r"\W{0,3}\s*(?:means|includes?|has the same meaning)\b", sentence):
+                body = "\n".join(s.strip() for s in lines(block))
+                body = re.sub(r"^\[\[note:[^\n]*\]\]\n", "", body)
+                found.append((term, re.sub(r"^(?:\d+\.\d+\s+)?(?:\(\d+(?:\.\d+)?\)\s*)?", "", body)))
     return found
 
 

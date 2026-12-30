@@ -801,11 +801,9 @@ Std 421: 421.07(2) | why can i get flvc, ferry canadian plane with foreign licen
 Std 421: 421.08 | logbook standard, personal log standard, pilot logbook rule standard
 Std 421: 421.08(1) | lost my logbook, logbook stolen, logbook burned in fire, prove my hours without logbook, sworn statement of hours, affidavit flying hours, rebuild my logbook, phone died logbook gone, commissioner of oaths hours, journey log copies to prove hours, water damaged logbook
 Std 421: 421.08(2) | foreign pilot no logbook, foreign licence hours without log, icao minimum hours credit, immigrant pilot lost logbook
-Std 421: 421.10 | section left blank, empty section 421
 Std 421: 421.11 | picus rules, pic under supervision hours, fo log pic toward atpl, 100 hours picus, picus 50 percent credit, 150 hours pic before picus, captain supervising fo, one takeoff landing per 10 hours, command time from right seat, picus helicopter 150 hours, picus on medevac 703, airline picus program
 Std 421: 421.13 | before i write ppaer, letter to write exam, 60 days recommendation letter, five hours before ppl written, how many hours before writing cpaer, hours to write saron samra, hours needed to write inrat, hours before atpl exams, id for tc exam, medical before written, letter used once, instructor letter expired
 Std 421: 421.14 | hours before ppl flight test, 35 hours before checkride, recommendation letter 30 days, id for flight test, cpl ride before finishing hours, 75 percent of hours before ride, letter used only once, medical for checkride, weak areas letter written exam, military pilot no recommendation, ifr ride prerequisites hours
-Std 421: 421.15 | section left blank, examiner section empty
 Std 421: 421.16 | new recommendation after failed ride, copy of failed flight test report, instructor letter before retest, flunked ride paperwork, what to do before redo ride
 Std 421: 421.17 | examiner crossed out my rating, line through rating on licence, rating suspended written on licence, failed instructor renewal retest letter, busted ifr renewal ride licence
 Std 421: 421.18(1) | glider launch signoff wording, what examiner writes in glider log, winch aerotow logbook entry
@@ -1078,7 +1076,6 @@ Std 571: 571.12 | fill major mod report, spar repair paperwork, 337 form canada,
 Std 571: 571.13 | bogus part, unapproved part suspicion, pma accepted canada, alternate part number, shelf life expired o ring, part looks damaged on receiving, same bearing cheaper supplier, undocumented part, substitute bolt, counterfeit part, part from ebay no papers, approved equivalent part
 Std 573: 573.01 | change shop manual amendment, form 24 0070, new draft mpm, amo application form
 Std 573: 573.02 | shop ratings list, amo categories avionics engine prop ndt, welding shop rating, plating grinding machining shop, component shop rating, what types can shop work on, instrument shop rating
-Std 573: 573.03 | section left blank, old amo duties standard
 Std 573: 573.04 | become prm, prm six years experience, dom qualifications canada, prm exam topics, recent experience needed for prm, maintenance manager interview tc
 Std 573: 573.05 | aca vs ame licence, get aca, sca without licence, sign parts without ame licence, new job ame sign off power, aca on type not on licence, shop signing course, unlicensed tech sign off, bench tech authority
 Std 573: 573.06 | human factors dirty dozen, tired mechanic training, new mechanic orientation, update course every when shop, safety bulletin board shop, fatigue stress mechanics course, norms complacency pressure, training after audit finding
@@ -1087,7 +1084,6 @@ Std 573: 573.08 | tools calibrated shop, hangar lighting, separate good and bad 
 Std 573: 573.09 | audit night shift, who can audit amo, random audit maintenance, outside auditor amo, audit whole shop how often, audit checklist mpm
 Std 573: 573.10 | what goes in the mpm, shop manual contents, sample mpm, scope of work page, shop procedures table of contents, mpm revision, accountable executive signs manual
 Std 573: 573.11 | subcontractor not amo who signs, shop sends work out, supervise contractor work, us repair station for canadian amo, faa work done at canadian amo, approve vendor, machine shop contractor
-Std 573: 573.12 | section left blank, old amo defect report standard
 Std 573: 573.13 | overseas amo application, foreign shop wants canadian approval, canadian amo base abroad, why foreign amo refused
 Std 573: 573.14 | shop website services not approved, amo advertising wording, list unapproved services separately
 Std 573: 573.15 | work order copies, job cards keep how long, task cards to owner or shop, ad records at shop, engine overhaul records, ground run records, shop paperwork package, owner wants maintenance records
@@ -2131,9 +2127,7 @@ Std 725: 725.44 | seat pocket card airline, safety card contents 705, infant lif
 Std 725: 725.48 | cdfa approach airline, constant descent non precision 705, no dive and drive, 3 degree path npa, add height to mda jet, scda approval airline
 Std 725: 725.54 | jet on contaminated runway, takeoff on slush or snow numbers, 15 ft screen height, gravel runway cargo plane, reverse thrust credit slippery runway, no reduced thrust contaminated, runway performance exemption airline, old piston freighter strip
 Std 725: 725.81 | cargo hold fire, class d cargo compartment, fire suppression belly hold, cargo liner damaged, class c baggage compartment, smoke in cargo hold
-Std 725: 725.90 | what happened to 725 90, deleted airline standard, repealed 725 section, standard removed december 2020
 Std 725: 725.91 | medical kit on airliner, epipen on board, doctor on board kit, passenger heart attack nitroglycerin, stethoscope and iv on plane, over 100 seats medical kit, asthma inhaler on plane, what drugs are on the plane
-Std 725: 725.95 | what happened to 725 95, deleted airline standard, repealed 725 section, standard removed december 2020
 Std 725: 725.106 | ppc 705, airline sim ride, failed ppc airline, line check airline, line indoc hours airline, consolidation period, jet ppc in simulator, does ppc renew instrument rating airline, single pilot failure on ride
 Std 725: 725.107 | flight engineer check, second officer qualifications, fe ride with pilots, 727 engineer panel training, pilot acting as second officer
 Std 725: 725.108 | two new pilots together, green on green, new captain with new fo, inexperienced crew pairing, first jet restrictions, hours before flying with new guy, training pilot in jumpseat

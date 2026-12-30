@@ -20,6 +20,8 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import justice  # noqa: E402
+import meanings  # noqa: E402
+import outline  # noqa: E402
 import tidy  # noqa: E402
 
 SCHEMA = """
@@ -112,7 +114,7 @@ def tally(db, search):
 
 
 class Build:
-    def __init__(self, out, previous):
+    def __init__(self, out, previous, shipped=None):
         out.unlink(missing_ok=True)
         self.db = sqlite3.connect(out)
         self.db.executescript(SCHEMA)
@@ -120,6 +122,14 @@ class Build:
         self.current = self.old.execute("SELECT count(*) FROM pragma_table_info('sections') WHERE name='key'").fetchone()[0] > 0
         self.keys = dict(self.old.execute("SELECT key,id FROM sections")) if self.current else {}
         self.next_id = 1 + max(self.old.execute("SELECT max(id) FROM sections").fetchone()[0], 200000)
+        # Entries a pilot may have saved from the library now in the app keep their id.
+        self.shipped, self.taken = {}, set()
+        if shipped:
+            now = sqlite3.connect(shipped.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)
+            for id_, key, document, title, body in now.execute("SELECT id,key,document_id,title,body FROM sections"):
+                self.shipped[key] = id_
+                self.shipped.setdefault((document, title.lower(), body), id_)
+            self.next_id = max(self.next_id, 1 + now.execute("SELECT max(id) FROM sections").fetchone()[0])
         self.codes = {}
         for (code,) in self.old.execute("SELECT code FROM documents"):
             code = tidy.CODES.get(code, code)
@@ -155,9 +165,12 @@ class Build:
             seen[key] = seen.get(key, 0) + 1
             if seen[key] > 1:
                 key = json.dumps(prefix + path + [f"@copy:{seen[key]}"], ensure_ascii=False, separators=(",", ":"))
-            sid = self.keys.get(key) if self.current else ids.get(e["number"]) if unique else None
+            sid = self.keys.get(key) if self.current else self.shipped.get(key) or self.shipped.get((id_, e["title"].lower(), e["body"])) or (ids.get(e["number"]) if unique else None)
+            if sid in self.taken:
+                sid = None
             if sid is None:
                 sid, self.next_id = self.next_id, self.next_id + 1
+            self.taken.add(sid)
             e["id"], e["key"] = sid, key
             crumbs, up = [], parent
             while up is not None:
@@ -221,11 +234,19 @@ class Build:
         if self.current:
             return self.copied()
         twins = dict(self.db.execute("SELECT number,s.title FROM sections s JOIN documents d ON d.id=s.document_id WHERE d.code='SOR/96-433' AND number<>''"))
+        pages, chapters = outline.contents(self.old)
         for row in self.old.execute("""SELECT id,code,title,category,source_name,source_url,sort_order,current_to,retrieved_at FROM documents
               WHERE source_name NOT LIKE 'Justice%' AND category<>'TC AIM' AND code NOT LIKE 'HOT%' ORDER BY sort_order,id""").fetchall():
             entries, facts = tidy.document(self.old, row, twins)
             if not entries:
                 continue
+            entries = outline.mend(entries, facts, row[0], row[1], pages, chapters)
+            if row[3] == "Standards":
+                for e in entries:
+                    # "[Burners": brackets around amended text, cut in two by the heading.
+                    if e["title"].count("[") != e["title"].count("]"):
+                        e["title"] = e["title"].strip("[] ").strip() if e["title"].strip("[] ").count("[") == e["title"].strip("[] ").count("]") else e["title"]
+                    e["definitions"] = meanings.meanings_of(e["title"], e["body"])
             self.document((row[0], facts["code"], facts["title"], row[3], "Transport Canada", row[5], row[6]), entries, {
                 "current_to": facts["date"], "last_amended": facts["amended"], "status": facts["status"],
                 "retrieved_at": row[8][:10], "licence": TC_LICENCE})
@@ -268,11 +289,12 @@ def main():
     parser.add_argument("--previous", type=pathlib.Path, required=True)
     parser.add_argument("--out", type=pathlib.Path, required=True)
     parser.add_argument("--version", required=True)
+    parser.add_argument("--shipped", type=pathlib.Path, help="the library now in the app, when --previous is an older one: its entries keep their ids")
     args = parser.parse_args()
     if args.out.resolve() == args.previous.resolve():
         raise SystemExit("Build to a new file; the previous library is an input.")
     import searchwords
-    build = Build(args.out, args.previous)
+    build = Build(args.out, args.previous, args.shipped)
     build.laws(args.xml, datetime.date.today().isoformat())
     build.carried()
     build.changes()

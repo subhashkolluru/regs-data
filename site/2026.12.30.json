@@ -1,18 +1,18 @@
 {
  "schema": 3,
  "from": "2026.12.30",
- "to": "2026.12.30",
- "file": "2026.12.30-to-2026.12.30.patch",
- "bytes": 94208,
- "sha256": "8419347ea73e148873007c9a185f26f39d639568fb3a737b7740f6285a487f6e",
+ "to": "2026.12.31",
+ "file": "2026.12.30-to-2026.12.31.patch",
+ "bytes": 442368,
+ "sha256": "64f3a620710612f4dcfab53589a96dfd323e16b34d770bf851e2a81fde6738ff",
  "check": {
   "documents": 769,
   "sections": 17879,
   "letters": 5209878,
   "order": 1842194207,
   "indexed": 3806,
-  "definitions": 1338,
-  "words": 15476
+  "definitions": 1269,
+  "words": 15485
  },
  "current_to": "2026-11-29",
  "rules": 0

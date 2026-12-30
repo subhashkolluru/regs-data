@@ -32,6 +32,10 @@ def official(node):
     return (node.text or "") + "".join(official(child) + (child.tail or "") for child in node)
 
 
+def squeeze(value):
+    return re.sub(r"\W+", " ", value).strip().lower()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--xml", type=pathlib.Path, required=True)
@@ -88,9 +92,15 @@ def main():
     if args.previous:
         old = sqlite3.connect(args.previous.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)
         for id_, code in old.execute("SELECT id,code FROM documents WHERE source_name NOT LIKE 'Justice%' AND category<>'TC AIM' AND code NOT LIKE 'HOT%'").fetchall():
-            before = Counter(words(" ".join(re.sub(r"\bsource figure\b", "Figure", build.plain(b), flags=re.I) for t, b in old.execute("SELECT title,body FROM sections WHERE document_id=?", (id_,)) if not re.match(r"table of contents|subchapters|appendices", t.strip(), re.I))))
+            # The list of contents that stands in the text of some pages: each of its lines is the name of an entry here.
+            names = {squeeze(x) for n, t in db.execute("SELECT number,title FROM sections WHERE document_id=?", (id_,)) for x in (t, f"{n} {t}") if x.strip()}
+            body = lambda b: "\n".join(line for line in re.split(r"\n+", b) if squeeze(line) not in names and not re.fullmatch(r"\s*(?:See also (?:Subpart|CAR) \d+(?: and Advisory \d+)?|(?:Last amendment to (?:chapter|standard)|Content last revised): [\d/]+)\s*", line))
+            before = Counter(words(" ".join(re.sub(r"\bsource figure\b", "Figure", build.plain(body(b)), flags=re.I) for t, b in old.execute("SELECT title,body FROM sections WHERE document_id=?", (id_,)) if not re.match(r"table of contents|subchapters|appendices", t.strip(), re.I) and not re.match(r"(?:[^\n]{0,90}\n+){0,3}\W*table of contents\W*\n", b, re.I))))
             after = Counter(words(" ".join(build.plain(b) for (b,) in db.execute("SELECT body FROM sections WHERE document_id=?", (id_,)))))
             after.update(words(" ".join(t for (t,) in db.execute("SELECT title FROM documents WHERE id=?", (id_,)))))
+            # A heading or a rule number that stood in the text and now names an entry of its own.
+            titles = {squeeze(t) for (t,) in old.execute("SELECT title FROM sections WHERE document_id=?", (id_,))}
+            after.update(words(" ".join(f"{n} {t}" for n, t in db.execute("SELECT number,title FROM sections WHERE document_id=?", (id_,)) if squeeze(t) not in titles or squeeze(f"{n} {t}") not in titles)))
             lost = sum((before - after).values())
             if lost > 12:
                 problems.append(f"{code} ({id_}): {lost} letters lost while cleaning")

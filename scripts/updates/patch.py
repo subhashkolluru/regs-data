@@ -64,10 +64,12 @@ def make(base_file, new_file, out, before_file=None):
     db.execute("CREATE TABLE info(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
     db.executemany("INSERT INTO info VALUES(?,?)", [*version.items(), ("schema", "3")])
     # Rules: where they stand, and their text, apart. One new rule moves every rule after it, but not their text.
-    old = {r[0]: r for r in base.execute(f"SELECT {META} FROM sections")}
-    now = {r[0]: r for r in new.execute(f"SELECT {META} FROM sections")}
-    old_text = dict(base.execute("SELECT id,body FROM sections"))
-    text = dict(new.execute("SELECT id,body FROM sections"))
+    # Only the acts and regulations: a later app can hold Transport Canada's documents in another shape.
+    ours = f"FROM sections WHERE id IN ({JUSTICE})"
+    old = {r[0]: r for r in base.execute(f"SELECT {META} {ours}")}
+    now = {r[0]: r for r in new.execute(f"SELECT {META} {ours}")}
+    old_text = dict(base.execute(f"SELECT id,body {ours}"))
+    text = dict(new.execute(f"SELECT id,body {ours}"))
     db.execute("CREATE TABLE gone(id INTEGER PRIMARY KEY)")
     db.executemany("INSERT INTO gone VALUES(?)", [(i,) for i in old if i not in now])
     db.execute(f"CREATE TABLE placed({META.replace('id,', 'id INTEGER PRIMARY KEY,', 1)})")
@@ -84,8 +86,9 @@ def make(base_file, new_file, out, before_file=None):
     for table, key in KEYED.items():
         names = columns(new, table)
         at = names.index(key)
-        had = {r[at]: r for r in base.execute(f"SELECT * FROM {table}")}
-        has = {r[at]: r for r in new.execute(f"SELECT * FROM {table}")}
+        only = {"documents": " WHERE source_name='Justice Canada'", "phrases": f" WHERE id IN ({JUSTICE})", "figures": " WHERE 0"}.get(table, "")
+        had = {r[at]: r for r in base.execute(f"SELECT * FROM {table}{only}")}
+        has = {r[at]: r for r in new.execute(f"SELECT * FROM {table}{only}")}
         db.execute(f"CREATE TABLE {table}_gone(key PRIMARY KEY) WITHOUT ROWID")
         db.executemany(f"INSERT INTO {table}_gone VALUES(?)", [(k,) for k, r in had.items() if has.get(k) != r])
         db.execute(f"CREATE TABLE {table}({','.join(names)})")
@@ -107,8 +110,11 @@ def make(base_file, new_file, out, before_file=None):
     db.execute("VACUUM")
     db.close()
     data = file.read_bytes()
+    trial = out / "applied.db"
+    check = apply(base_file, file, trial)
+    trial.unlink()
     notice = {
-        "schema": 3, **version, "file": file.name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "check": facts(new),
+        "schema": 3, **version, "file": file.name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "check": check,
         "current_to": new.execute("SELECT max(current_to) FROM documents WHERE source_name='Justice Canada'").fetchone()[0],
         "rules": len([i for i in text if i in old and old_text[i] != text[i] or i not in old]),
     }
